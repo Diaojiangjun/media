@@ -1,0 +1,12 @@
+# Proguard rules specific to the mpv player module.
+
+# This prevents the names of native methods from being obfuscated.
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# libplayer resolves this bridge class, its nested Stream interface and their
+# Java callbacks by name, so R8 must not rename or remove them.
+-keep class is.xyz.mpv.** {
+  *;
+}
