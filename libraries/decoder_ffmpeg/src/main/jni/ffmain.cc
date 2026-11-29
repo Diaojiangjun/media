@@ -16,7 +16,7 @@ extern "C" {
 #include "ffvideo_surface.h"
 static bool hasExpectedVersion(const char *library, unsigned runtimeVersion,
                                unsigned headerVersion) {
-  if (runtimeVersion == headerVersion) {
+  if (AV_VERSION_MAJOR(runtimeVersion) == AV_VERSION_MAJOR(headerVersion)) {
     return true;
   }
   LOGE("%s version mismatch: headers=%d.%d.%d runtime=%d.%d.%d.", library,
