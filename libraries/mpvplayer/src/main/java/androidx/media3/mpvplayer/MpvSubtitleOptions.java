@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RestrictTo;
+import androidx.media3.common.text.SubtitleFontFile;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 
 /** Subtitle presentation options understood by {@link MpvPlayer}. */
@@ -49,6 +50,7 @@ public final class MpvSubtitleOptions {
   private final boolean secondaryOverrideAssStyles;
   private final String fontsDirectory;
   private final String fontFamily;
+  private final SubtitleFontFile fontFile;
   private final double verticalOffset;
   private final boolean verticalOffsetSet;
   private final double secondaryVerticalOffset;
@@ -72,6 +74,7 @@ public final class MpvSubtitleOptions {
     secondaryOverrideAssStyles = builder.secondaryOverrideAssStyles;
     fontsDirectory = builder.fontsDirectory;
     fontFamily = builder.fontFamily;
+    fontFile = builder.fontFile;
     verticalOffset = builder.verticalOffset;
     verticalOffsetSet = builder.verticalOffsetSet;
     secondaryVerticalOffset = builder.secondaryVerticalOffset;
@@ -156,6 +159,12 @@ public final class MpvSubtitleOptions {
     return fontFamily;
   }
 
+  /** Returns the subtitle font file, or {@code null} when not configured. */
+  @Nullable
+  public SubtitleFontFile getFontFile() {
+    return fontFile;
+  }
+
   /** Returns the vertical subtitle offset in pixels. */
   public double getVerticalOffset() {
     return verticalOffset;
@@ -195,6 +204,7 @@ public final class MpvSubtitleOptions {
     private boolean secondaryOverrideAssStyles;
     @Nullable private String fontsDirectory;
     @Nullable private String fontFamily;
+    @Nullable private SubtitleFontFile fontFile;
     private double verticalOffset;
     private boolean verticalOffsetSet;
     private double secondaryVerticalOffset;
@@ -206,6 +216,18 @@ public final class MpvSubtitleOptions {
       checkState(!buildCalled);
       this.position = position;
       positionSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the font file used to render subtitles instead of the fonts installed on the device.
+     *
+     * @param fontFile The font file, or {@code null} to use the default fonts.
+     */
+    @CanIgnoreReturnValue
+    public Builder setFontFile(@Nullable SubtitleFontFile fontFile) {
+      checkState(!buildCalled);
+      this.fontFile = fontFile;
       return this;
     }
 

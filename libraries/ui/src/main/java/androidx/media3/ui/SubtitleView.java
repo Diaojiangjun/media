@@ -377,13 +377,23 @@ public final class SubtitleView extends FrameLayout {
 
   /** Sets a scale factor applied to subtitle sizes regardless of cue format. */
   public void setTextSizeScale(float textSizeScale) {
-    applyTextSizeScale(textSizeScale);
+    setTextSizeScale(textSizeScale, DEFAULT_TEXT_SIZE_FRACTION);
+  }
+
+  /**
+   * Sets a scale factor applied to subtitle sizes regardless of cue format.
+   *
+   * @param textSizeScale The scale factor applied to the default text size.
+   * @param defaultTextSizeFraction The unscaled text size, as a fraction of the view height.
+   */
+  public void setTextSizeScale(float textSizeScale, float defaultTextSizeFraction) {
+    applyTextSizeScale(textSizeScale, defaultTextSizeFraction);
     updateOutput();
   }
 
-  private void applyTextSizeScale(float textSizeScale) {
+  private void applyTextSizeScale(float textSizeScale, float defaultTextSizeFraction) {
     defaultTextSizeType = Cue.TEXT_SIZE_TYPE_FRACTIONAL;
-    defaultTextSize = DEFAULT_TEXT_SIZE_FRACTION * textSizeScale;
+    defaultTextSize = defaultTextSizeFraction * textSizeScale;
     this.textSizeScale = textSizeScale;
   }
 
@@ -513,7 +523,7 @@ public final class SubtitleView extends FrameLayout {
   }
 
   public void reset() {
-    applyTextSizeScale(1.0f);
+    applyTextSizeScale(1.0f, DEFAULT_TEXT_SIZE_FRACTION);
     bottomPosition = 0;
     updateOutput();
   }

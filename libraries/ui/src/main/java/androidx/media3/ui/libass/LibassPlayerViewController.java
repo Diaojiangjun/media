@@ -17,6 +17,7 @@ package androidx.media3.ui.libass;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.Player;
+import androidx.media3.common.text.SubtitleFontFile;
 import androidx.media3.common.util.Consumer;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.ui.CaptionStyleCompat;
@@ -38,6 +39,7 @@ public final class LibassPlayerViewController {
 
   @Nullable private CaptionStyleCompat styleOverride;
   @Nullable private String fontFamily;
+  @Nullable private SubtitleFontFile fontFile;
   @Nullable private Consumer<SubtitleView> secondaryViewConfigurator;
   @Nullable private SubtitleView secondarySubtitleView;
   @Nullable private PlayerView playerView;
@@ -68,8 +70,25 @@ public final class LibassPlayerViewController {
   /** Sets the style applied to rendered subtitles, or {@code null} to keep embedded styles. */
   public void setStyleOverride(
       @Nullable CaptionStyleCompat styleOverride, @Nullable String fontFamily) {
+    setStyleOverride(styleOverride, fontFamily, null);
+  }
+
+  /**
+   * Sets the style applied to rendered subtitles, or {@code null} to keep embedded styles.
+   *
+   * @param styleOverride The style override, or {@code null} to keep the embedded styles.
+   * @param fontFamily The font family used for the subtitles, or {@code null} to keep the embedded
+   *     fonts.
+   * @param fontFile The font file used for the subtitles, or {@code null} to use the font family
+   *     resolved by the platform.
+   */
+  public void setStyleOverride(
+      @Nullable CaptionStyleCompat styleOverride,
+      @Nullable String fontFamily,
+      @Nullable SubtitleFontFile fontFile) {
     this.styleOverride = styleOverride;
     this.fontFamily = fontFamily;
+    this.fontFile = fontFile;
     applyStyle();
   }
 
@@ -99,6 +118,12 @@ public final class LibassPlayerViewController {
     return fontFamily;
   }
 
+  /** Returns the configured font file, or {@code null}. */
+  @Nullable
+  public SubtitleFontFile getFontFile() {
+    return fontFile;
+  }
+
   private void applyStyle() {
     SubtitleView view = secondarySubtitleView;
     if (view == null) {
@@ -107,7 +132,7 @@ public final class LibassPlayerViewController {
     if (styleOverride != null) {
       view.setStyle(styleOverride);
     }
-    if (fontFamily != null) {
+    if (fontFamily != null || fontFile != null) {
       view.setApplyEmbeddedStyles(false);
     }
   }

@@ -19,6 +19,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
 import androidx.annotation.Nullable;
+import androidx.media3.common.text.SubtitleFontFile;
 import androidx.media3.common.util.UnstableApi;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 
@@ -35,6 +36,9 @@ public final class LibassConfiguration {
   /** Default font family, or {@code null} to use the subtitle's own font. */
   @Nullable public final String defaultFontFamily;
 
+  /** Font file used to render subtitles, or {@code null} to use the subtitle's own font. */
+  @Nullable public final SubtitleFontFile fontFile;
+
   /** Maximum number of pixels of a rendered subtitle bitmap. */
   public final int maximumRenderPixels;
 
@@ -48,6 +52,7 @@ public final class LibassConfiguration {
     this.fontConfig = builder.fontConfig;
     this.fontsDirectory = builder.fontsDirectory;
     this.defaultFontFamily = builder.defaultFontFamily;
+    this.fontFile = builder.fontFile;
     this.maximumRenderPixels = builder.maximumRenderPixels;
     this.maximumGlyphCount = builder.maximumGlyphCount;
     this.maximumBitmapCacheSizeMb = builder.maximumBitmapCacheSizeMb;
@@ -59,6 +64,7 @@ public final class LibassConfiguration {
     @Nullable private String fontConfig;
     @Nullable private String fontsDirectory;
     @Nullable private String defaultFontFamily;
+    @Nullable private SubtitleFontFile fontFile;
     private int maximumRenderPixels = 1920 * 1080;
     private int maximumGlyphCount = 4096;
     private int maximumBitmapCacheSizeMb = 48;
@@ -82,6 +88,18 @@ public final class LibassConfiguration {
     public Builder setDefaultFontFamily(@Nullable String defaultFontFamily) {
       checkState(!buildCalled);
       this.defaultFontFamily = defaultFontFamily;
+      return this;
+    }
+
+    /**
+     * Sets the font file used to render subtitles.
+     *
+     * @param fontFile The font file, or {@code null} to use the subtitle's own font.
+     */
+    @CanIgnoreReturnValue
+    public Builder setFontFile(@Nullable SubtitleFontFile fontFile) {
+      checkState(!buildCalled);
+      this.fontFile = fontFile;
       return this;
     }
 

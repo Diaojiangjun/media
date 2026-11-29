@@ -39,6 +39,7 @@ final class MpvSubtitleOptionDefaults {
   private static final String OPT_SUBTITLE_ASS_OVERRIDE = "sub-ass-override";
   private static final String OPT_SUBTITLE_BITMAP_BRIGHTNESS = "sub-brightness";
   private static final String OPT_SUBTITLE_FONT = "sub-font";
+  private static final String OPT_SUBTITLE_FONT_FILE = "sub-font-file";
   private static final String OPT_SUBTITLE_FONTS_DIR = "sub-fonts-dir";
   private static final String OPT_SUBTITLE_OFFSET_Y = "sub-offset-y";
   private static final String OPT_SUBTITLE_BACKGROUND_COLOR = "sub-back-color";
@@ -83,6 +84,11 @@ final class MpvSubtitleOptionDefaults {
     }
     if (options.getFontFamily() != null) {
       addSubtitleString(builder, OPT_SUBTITLE_FONT, options.getFontFamily());
+    }
+    if (options.getFontFile() != null) {
+      // mpv resolves a font file by path, so a face of a font collection cannot be selected here.
+      addSubtitleString(
+          builder, OPT_SUBTITLE_FONT_FILE, options.getFontFile().getFile().getAbsolutePath());
     }
     if (options.isVerticalOffsetSet()) {
       addSubtitleDouble(builder, OPT_SUBTITLE_OFFSET_Y, options.getVerticalOffset());
