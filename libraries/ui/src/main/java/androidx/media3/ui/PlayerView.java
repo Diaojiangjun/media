@@ -36,6 +36,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -1537,6 +1538,25 @@ public class PlayerView extends FrameLayout implements AdViewProvider {
   @Nullable
   public View getVideoSurfaceView() {
     return surfaceView;
+  }
+
+  /**
+   * Returns the bounds of the video content in this view's coordinate space.
+   *
+   * <p>The bounds are the layout bounds of the content frame, so they exclude any {@link
+   * VideoTransform} scale or pan. Returns an empty rectangle if the layout has no content frame.
+   */
+  @UnstableApi
+  public RectF getVideoBounds() {
+    RectF bounds = new RectF();
+    if (contentFrame == null) {
+      return bounds;
+    }
+    Rect contentFrameBounds =
+        new Rect(0, 0, contentFrame.getWidth(), contentFrame.getHeight());
+    offsetDescendantRectToMyCoords(contentFrame, contentFrameBounds);
+    bounds.set(contentFrameBounds);
+    return bounds;
   }
 
   /** Returns the current video scale and pan transform. */
