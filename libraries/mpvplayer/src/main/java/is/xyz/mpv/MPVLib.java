@@ -18,10 +18,14 @@ package is.xyz.mpv;
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.view.Surface;
 import androidx.annotation.Nullable;
 import androidx.annotation.RestrictTo;
+import java.nio.ByteBuffer;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 @RestrictTo(LIBRARY_GROUP)
 public final class MPVLib {
@@ -29,6 +33,34 @@ public final class MPVLib {
   private static final CopyOnWriteArrayList<EventObserver> OBSERVERS = new CopyOnWriteArrayList<>();
   private static final CopyOnWriteArrayList<LogObserver> LOG_OBSERVERS =
       new CopyOnWriteArrayList<>();
+  private static final ConcurrentHashMap<String, Supplier<Stream>> STREAMS =
+      new ConcurrentHashMap<>();
+
+  public interface Stream {
+
+    int read(ByteBuffer buffer);
+
+    long seek(long position);
+
+    long size();
+
+    void cancel();
+
+    void close();
+  }
+
+  public static void registerStream(String uri, Supplier<Stream> factory) {
+    STREAMS.put(uri, factory);
+  }
+
+  public static void unregisterStream(String uri) {
+    STREAMS.remove(uri);
+  }
+
+  public static @Nullable Stream openStream(String uri) {
+    Supplier<Stream> factory = STREAMS.get(uri);
+    return factory == null ? null : factory.get();
+  }
 
   public static native void create(Context appctx);
 
@@ -49,17 +81,32 @@ public final class MPVLib {
   public static native void detachOsdSurface();
 
   /** Queues a command whose completion is delivered to {@link EventObserver#eventCommandReply}. */
+  public static native int command(String[] cmd);
+
   public static native int enqueueCommand(long requestId, String[] cmd);
+
+  public static native int enqueueCommandLongResult(
+      long requestId, String resultKey, String[] cmd);
 
   public static native int setOptionString(String name, String value);
 
+  public static native @Nullable Bitmap grabThumbnail(int dimension);
+
   public static native Integer getPropertyInt(String property);
+
+  public static native int setPropertyInt(String property, int value);
 
   public static native Double getPropertyDouble(String property);
 
+  public static native int setPropertyDouble(String property, double value);
+
   public static native Boolean getPropertyBoolean(String property);
 
+  public static native int setPropertyBoolean(String property, boolean value);
+
   public static native String getPropertyString(String property);
+
+  public static native int setPropertyString(String property, String value);
 
   public static native @Nullable byte[] getPropertyByteArray(String property);
 
@@ -110,8 +157,12 @@ public final class MPVLib {
   }
 
   public static void eventCommandReply(long requestId, int error) {
+    eventCommandReply(requestId, error, 0);
+  }
+
+  public static void eventCommandReply(long requestId, int error, long result) {
     for (EventObserver observer : OBSERVERS) {
-      observer.eventCommandReply(requestId, error);
+      observer.eventCommandReply(requestId, error, result);
     }
   }
 
@@ -150,6 +201,10 @@ public final class MPVLib {
     void event(int eventId);
 
     default void eventCommandReply(long requestId, int error) {}
+
+    default void eventCommandReply(long requestId, int error, long result) {
+      eventCommandReply(requestId, error);
+    }
 
     void eventEndFile(int reason, int error, @Nullable String errorString);
   }

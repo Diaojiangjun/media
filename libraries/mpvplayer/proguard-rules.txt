@@ -5,7 +5,8 @@
     native <methods>;
 }
 
-# libplayer resolves this bridge class and its Java callbacks by name.
--keep class is.xyz.mpv.MPVLib {
+# libplayer resolves this bridge class, its nested Stream interface and their
+# Java callbacks by name, so R8 must not rename or remove them.
+-keep class is.xyz.mpv.** {
   *;
 }
